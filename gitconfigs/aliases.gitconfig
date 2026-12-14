@@ -37,12 +37,30 @@
         mkdir -p \"$worktree_dir\" && \
         git fetch origin && \
         git worktree add \
+            --no-track \
             -b \"feature/$feature\" \
             \"${worktree_dir}/${dir_base} feature_${dir_feature}\" \
-            \"origin/$base\"; \
+            \"origin/$base\" && \
+        git -C \"${worktree_dir}/${dir_base} feature_${dir_feature}\" \
+            push --set-upstream origin \"feature/$feature\"; \
     }; f"
-	worktree-feature = "!git wtf"
 
+	# Removes a feature worktree created with git wtf.
+	# Usage: git wtr <feature> [base]  (base defaults to main).
+	# The branch remains; uncommitted changes block removal.
+	# Ignored files in the worktree may still be deleted.
+    wtr = "!f() { \
+        [ \"$#\" -ge 1 ] && [ \"$#\" -le 2 ] || { echo \"Gebruik: git wtr <name> [base]\" >&2; return 1; }; \
+        feature=$(printf \"%s\" \"$1\" | tr \"/\" \"_\"); \
+        base=$(printf \"%s\" \"${2:-main}\" | tr \"/\" \"_\"); \
+        common=$(git rev-parse --path-format=absolute --git-common-dir) || return; \
+        root=$(dirname \"$common\"); \
+        git worktree remove \"${root}.worktrees/${base} feature_${feature}\"; \
+    }; f"
+
+	
+	worktree-feature = "!git wtf"
+	worktree-remove = "!git wtr"
 
 
 # https://stackoverflow.com/questions/55266918/how-to-get-main-git-branch-name-from-command-line

@@ -9,6 +9,13 @@ You can also 'include' the config files  (ie `aliases.gitconfig`) in one of the 
     path = d:/dir/to/this/file/diff.gitconfig
 ```
 
+## Feature worktrees
+
+`git wtf <name> [base]` creates a worktree and a `feature/<name>` branch from
+`origin/<base>` (default: `main`). It pushes the feature branch to `origin` and
+sets it as the upstream. If the push fails, the local worktree remains available
+without an upstream; resolve the error and run `git publish` in that worktree.
+
 ## Custom commands
 
 To use the custom commands, you have to make sure this directory is included in the PATH environment variable.
